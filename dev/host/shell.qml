@@ -38,6 +38,13 @@ ShellRoot {
       property var clickTargets: []
       function requestPopout(k) { activePopout = k }
       function releasePopout(k) { if (activePopout === k) activePopout = null }
+      // The icon registers itself so a click while the panel is open reaches
+      // it instead of dismissing the panel; WidgetButton hides the tooltip
+      // before every press, so the no-ops keep clicks working.
+      function registerClickTarget(t) { if (t && clickTargets.indexOf(t) === -1) clickTargets = clickTargets.concat([t]) }
+      function unregisterClickTarget(t) { clickTargets = clickTargets.filter(function(x) { return x !== t }) }
+      function showTooltip(t, text) {}
+      function hideTooltip(t) {}
       // Settings live for the session only; the log shows each write.
       property var shell: ({
         updateEntryInline: function(name, entry) { console.warn("test-host setting", JSON.stringify(entry)) }
