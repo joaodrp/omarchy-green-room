@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.2](https://github.com/joaodrp/omarchy-green-room/compare/v0.2.1...v0.2.2) (2026-11-28)
+
+
+### Bug Fixes
+
+* **dev:** give the test host's bar stub the methods the widget button calls ([#17](https://github.com/joaodrp/omarchy-green-room/issues/17)) ([9aa6f37](https://github.com/joaodrp/omarchy-green-room/commit/9aa6f37c4e21c17936afe5a173db0420503d1b0d))
+* **dev:** match the shell's popout coordinator type in the test host ([#15](https://github.com/joaodrp/omarchy-green-room/issues/15)) ([811302a](https://github.com/joaodrp/omarchy-green-room/commit/811302a46db8c84acff0bf097eca0b3ac6476e31))
+
 ## [0.2.1](https://github.com/joaodrp/omarchy-green-room/compare/v0.2.0...v0.2.1) (2026-11-17)
 
 
