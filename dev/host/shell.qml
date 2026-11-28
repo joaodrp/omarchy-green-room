@@ -34,10 +34,10 @@ ShellRoot {
       property bool foregroundAnimationEnabled: true
       property color barForeground: Color.foreground
       property real barSize: barWin.height
-      property string activePopout: ""
+      property var activePopout: null
       property var clickTargets: []
       function requestPopout(k) { activePopout = k }
-      function releasePopout(k) { if (activePopout === k) activePopout = "" }
+      function releasePopout(k) { if (activePopout === k) activePopout = null }
       // Settings live for the session only; the log shows each write.
       property var shell: ({
         updateEntryInline: function(name, entry) { console.warn("test-host setting", JSON.stringify(entry)) }
