@@ -291,9 +291,10 @@ Panel {
 
   // A camera problem while pinned docks the mirror back into the panel:
   // the pin is pure picture and cannot explain itself, the panel can
-  // (error text, "no camera found").
+  // (error text, "no camera found", "no picture").
   onCameraErrorChanged: if (cameraError !== "" && pinned) root.open()
   onHasDevicesChanged: if (!hasDevices && pinned) root.open()
+  onNoPictureChanged: if (noPicture && pinned) root.open()
 
   // Panel and pin are exclusive views of the one capture stack: opening
   // the panel takes the mirror back. The first open also registers the
@@ -406,6 +407,22 @@ Panel {
   property string cameraError: ""
   // First frame arrived for the current session: the glass lights up.
   property bool live: false
+  // The camera opened without an error but sends no frames, as a virtual
+  // camera whose producer died does. The camera stays open, so a late first
+  // frame still lights the glass.
+  readonly property bool noPicture: noPictureTimer.expired && capture.active && !root.live
+    && root.cameraError === ""
+  Timer {
+    id: noPictureTimer
+    property bool expired: false
+    // Longer than any webcam's warm-up.
+    interval: 5000
+    running: capture.active && !root.live && root.cameraError === ""
+    // Reset on start only: a one-shot timer reports running false just
+    // after triggered. The capture teardown resets it too.
+    onRunningChanged: if (running) expired = false
+    onTriggered: expired = true
+  }
   // Set briefly when the camera selection changes so the capture stack is
   // torn down and remounted with the new device.
   property bool deviceRestart: false
@@ -454,6 +471,7 @@ Panel {
       if (!active) {
         root.live = false
         root.cameraError = ""
+        noPictureTimer.expired = false
         if (!root.deviceCurrent) root.mountGate = false
       }
     }
@@ -671,7 +689,7 @@ Panel {
         // the mic chip must stay reachable with a dead camera, which is
         // exactly when "at least check my mic" matters.
         opacity: hoverArea.hovered && !panelMeter.hovered
-          && (root.live || !root.hasDevices || root.cameraError !== "") ? 1 : 0
+          && (root.live || !root.hasDevices || root.cameraError !== "" || root.noPicture) ? 1 : 0
         enabled: opacity > 0
         Behavior on opacity { NumberAnimation { duration: 150 } }
         gradient: Gradient {
@@ -772,11 +790,13 @@ Panel {
       Text {
         anchors.centerIn: parent
         width: parent.width - Style.space(48)
-        visible: !root.hasDevices || root.cameraError !== ""
+        visible: !root.hasDevices || root.cameraError !== "" || root.noPicture
         // The backend does not retry a failed open on its own, so the way
         // out of an error is a remount — tell the user which one they have.
         text: !root.hasDevices ? "No camera found"
-          : root.cameraError + "\nReopen to retry."
+          : root.cameraError !== "" ? root.cameraError + "\nReopen to retry."
+          : "No picture from " + String(root.selectedDevice ? root.selectedDevice.description : "the camera")
+            + (root.devices.length > 1 ? "\nPress c for another camera." : "\nReopen to retry.")
         textFormat: Text.PlainText
         color: Qt.rgba(1, 1, 1, 0.6)
         font.family: root.fontFamily
