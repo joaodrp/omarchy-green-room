@@ -306,8 +306,8 @@ Panel {
   // whatever workspace the focus handback lands on. Deferred to here
   // rather than widget load because every pin is preceded by an open
   // (pin needs a live mirror), which leaves the async eval ample time
-  // to land before the surface maps; a rule with the same match
-  // replaces the previous one, so re-running it is idempotent.
+  // to land before the surface maps. Re-running it adds rules with the
+  // same effects, which is harmless.
   property bool pinRuleRegistered: false
   onOpenedChanged: {
     if (!opened) return
@@ -329,7 +329,13 @@ Panel {
       + 'no_initial_focus = true, no_dim = true, keep_aspect_ratio = true, '
       // Bottom-right corner with a 40px margin, in the compositor's own
       // variables — evaluated at map against this window's size.
-      + 'move = "monitor_w-window_w-40 monitor_h-window_h-40" })']
+      + 'move = "monitor_w-window_w-40 monitor_h-window_h-40" }) '
+      // Omarchy titles every floating window once its titlebar plugin is
+      // loaded; the pin stays bare, like its picture-in-picture. Guarded:
+      // without the plugin the rule key is unknown.
+      + 'if hl.plugin and hl.plugin.hyprbars then '
+      + 'o.window({ class = "^org.quickshell$", title = "^' + root.pinTitle + '$" }, '
+      + '{ ["hyprbars:no_bar"] = true }) end']
     stdout: StdioCollector { id: pinRuleOut }
     onExited: function(exitCode, exitStatus) {
       if (pinRuleOut.text.trim() === "ok") return

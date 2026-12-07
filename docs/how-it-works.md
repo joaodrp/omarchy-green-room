@@ -136,10 +136,11 @@ mic meter, picture-in-picture manners.
 | Drag any corner to resize | An invisible grip in each corner calls `startSystemResize` with that corner's edges. The window can sit in any corner of the screen, so every corner must resize toward the opposite one |
 | Size sticks | A settled resize is written back as `pinWidth` |
 
-### One window rule
+### The window rule
 
-The compositor treatment is a single window rule, registered on the first panel open through
-the fork's runtime config eval (`hyprctl eval 'o.window(...)'`):
+The compositor treatment is a window rule, plus a titlebar opt-out where Omarchy draws
+titlebars, both registered on the first panel open through the fork's runtime config eval
+(`hyprctl eval 'o.window(...)'`):
 
 | Field | Gives |
 | --- | --- |
@@ -148,6 +149,7 @@ the fork's runtime config eval (`hyprctl eval 'o.window(...)'`):
 | `no_initial_focus`, `no_dim` | No focus steal, no dimming |
 | `keep_aspect_ratio` | 16:9 through resizes |
 | `move = "monitor_w-window_w-40 monitor_h-window_h-40"` | Bottom-right placement, evaluated by the compositor at map against this window's size |
+| `["hyprbars:no_bar"] = true` | No titlebar. Omarchy's titlebar plugin draws one on every floating window; this rule goes in a second `o.window` call, only while that plugin is loaded, since without it the key is unknown |
 
 Details that matter:
 
@@ -158,8 +160,8 @@ Details that matter:
   focusing it first, and the focus handback can land on another workspace and drag the user
   there. With `move` in the rule, nothing is dispatched at all.
 - Registration happens on panel open rather than widget load because every pin is preceded by
-  an open, which leaves the async eval ample time to land. A rule with the same match replaces
-  the earlier one, so re-running it is idempotent.
+  an open, which leaves the async eval ample time to land. Re-running it adds rules with the
+  same effects, which is harmless.
 
 ### The handoff
 
