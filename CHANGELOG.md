@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/joaodrp/omarchy-green-room/compare/v0.2.2...v0.3.0) (2026-12-07)
+
+
+### Features
+
+* say so when the camera sends no picture ([6585b71](https://github.com/joaodrp/omarchy-green-room/commit/6585b71d7322c5d1302f85504b1f1d4a0778b274))
+
 ## [0.2.2](https://github.com/joaodrp/omarchy-green-room/compare/v0.2.1...v0.2.2) (2026-11-28)
 
 
