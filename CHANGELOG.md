@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/joaodrp/omarchy-green-room/compare/v0.3.0...v0.3.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* keep Omarchy's titlebar off the pinned mirror ([5e68b7a](https://github.com/joaodrp/omarchy-green-room/commit/5e68b7ad75645bfd619db80fa2b0c7ae0ca2e4e9))
+
 ## [0.3.0](https://github.com/joaodrp/omarchy-green-room/compare/v0.2.2...v0.3.0) (2026-12-07)
 
 
