@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/joaodrp/omarchy-green-room/compare/v0.3.1...v0.3.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* qualify qs.Commons imports for Qt 6.12 compatibility ([#20](https://github.com/joaodrp/omarchy-green-room/issues/20)) ([85e1664](https://github.com/joaodrp/omarchy-green-room/commit/85e1664ffdd75ea9166706eba5049475c35efcb4))
+
 ## [0.3.1](https://github.com/joaodrp/omarchy-green-room/compare/v0.3.0...v0.3.1) (2026-12-07)
 
 
