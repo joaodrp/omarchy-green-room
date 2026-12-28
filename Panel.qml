@@ -4,7 +4,7 @@ import QtMultimedia
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
-import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "devices.mjs" as Devices
 
@@ -40,7 +40,7 @@ Panel {
   // one thing a mirror cannot tell you is whether you are centered and
   // at eye height.
   readonly property bool guides: root.setting("guides", false) === true
-  readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
+  readonly property string fontFamily: bar ? bar.fontFamily : Commons.Style.font.family
 
   // Serials come from sysfs, read asynchronously, one FileView per device.
   // The Instantiator rebuilds them all on any device-list change, so a
@@ -212,7 +212,7 @@ Panel {
   readonly property real meterCaution: 0.9
   readonly property real meterCellSpan: meterCaution / (meterCells - 1)
   readonly property real meterLevel: micPeak.peak > 0
-    ? Util.clamp(1 + Math.log10(micPeak.peak), 0, 1) : 0
+    ? Commons.Util.clamp(1 + Math.log10(micPeak.peak), 0, 1) : 0
   // Quantized once, so per-cell bindings re-evaluate only when the
   // picture changes, not on every peak update (~50-100/s).
   readonly property int meterLitCells: meterLevel > meterCaution
@@ -246,7 +246,7 @@ Panel {
   function stepMicVolume(steps) {
     if (!root.micSource || !root.micSource.audio) return
     var next = Math.round((root.micVolume + steps * 0.05) * 20) / 20
-    root.micSource.audio.volume = Util.clamp(next, 0, 1)
+    root.micSource.audio.volume = Commons.Util.clamp(next, 0, 1)
   }
 
   // ------------------------------------------------------------------- pin
@@ -380,17 +380,17 @@ Panel {
   // copies and announces it the way this Omarchy version announces a
   // screenshot.
   onSnapshotSaved: function(path) {
-    Util.execArgv(["bash", root.snapshotScript, "finish", path, root.mirrored ? "mirror" : ""])
+    Commons.Util.execArgv(["bash", root.snapshotScript, "finish", path, root.mirrored ? "mirror" : ""])
   }
 
   function snapshotFailed(message) {
     console.warn("green-room", "snapshot failed:", message)
-    Util.execDetached('omarchy-notification-send -u critical "Green Room: snapshot failed" ' + Util.shellQuote(message))
+    Commons.Util.execDetached('omarchy-notification-send -u critical "Green Room: snapshot failed" ' + Commons.Util.shellQuote(message))
   }
 
   // ---------------------------------------------------------------- sizing
   // 16:9, the framing call participants actually see.
-  readonly property int mirrorWidth: Util.clamp(root.setting("previewWidth", 560), 320, 960)
+  readonly property int mirrorWidth: Commons.Util.clamp(root.setting("previewWidth", 560), 320, 960)
   readonly property int mirrorHeight: Math.round(root.mirrorWidth * 9 / 16)
 
   // The pin window's width (16:9 follows). Written back when the user
@@ -398,7 +398,7 @@ Panel {
   // reader and writer share these bounds (mirrored in manifest.json).
   readonly property int pinMinWidth: 240
   readonly property int pinMaxWidth: 960
-  readonly property int pinWidth: Util.clamp(root.setting("pinWidth", 320), pinMinWidth, pinMaxWidth)
+  readonly property int pinWidth: Commons.Util.clamp(root.setting("pinWidth", 320), pinMinWidth, pinMaxWidth)
   readonly property int pinHeight: Math.round(root.pinWidth * 9 / 16)
 
   implicitWidth: button.implicitWidth
@@ -558,7 +558,7 @@ Panel {
     // card border — the bezel hairline below is the panel's only ring, so
     // the video area stays exactly 16:9.
     padding: 0
-    borderSpec: Border.none()
+    borderSpec: Commons.Border.none()
     contentWidth: root.mirrorWidth
     contentHeight: root.mirrorHeight
 
@@ -645,7 +645,7 @@ Panel {
         layer.smooth: true
         color: "white"
         antialiasing: true
-        radius: Style.cornerRadius
+        radius: Commons.Style.cornerRadius
       }
 
       MultiEffect {
@@ -663,9 +663,9 @@ Panel {
         anchors.fill: parent
         color: "transparent"
         antialiasing: true
-        radius: Style.cornerRadius
-        border.width: Style.spacing.hairline
-        border.color: root.live ? "transparent" : Util.alpha(root.barForeground, 0.22)
+        radius: Commons.Style.cornerRadius
+        border.width: Commons.Style.spacing.hairline
+        border.color: root.live ? "transparent" : Commons.Util.alpha(root.barForeground, 0.22)
         Behavior on border.color { ColorAnimation { duration: 300 } }
       }
 
@@ -688,9 +688,9 @@ Panel {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        height: Style.space(64)
-        bottomLeftRadius: Style.cornerRadius
-        bottomRightRadius: Style.cornerRadius
+        height: Commons.Style.space(64)
+        bottomLeftRadius: Commons.Style.cornerRadius
+        bottomRightRadius: Commons.Style.cornerRadius
         // Shown over live video and over the no-camera/error glass alike:
         // the mic chip must stay reachable with a dead camera, which is
         // exactly when "at least check my mic" matters.
@@ -708,10 +708,10 @@ Panel {
         Rectangle {
           anchors.horizontalCenter: parent.horizontalCenter
           anchors.bottom: parent.bottom
-          anchors.bottomMargin: Style.space(10)
+          anchors.bottomMargin: Commons.Style.space(10)
           width: chipRow.width
           height: chipRow.height
-          radius: Style.cornerRadius
+          radius: Commons.Style.cornerRadius
           color: Qt.rgba(0, 0, 0, 0.5)
 
           Row {
@@ -749,12 +749,12 @@ Panel {
 
             Item {
               visible: root.live
-              width: Style.spacing.hairline + Style.space(8)
+              width: Commons.Style.spacing.hairline + Commons.Style.space(8)
               height: chipRow.height
               Rectangle {
                 anchors.centerIn: parent
-                width: Style.spacing.hairline
-                height: parent.height - Style.space(16)
+                width: Commons.Style.spacing.hairline
+                height: parent.height - Commons.Style.space(16)
                 color: Qt.rgba(1, 1, 1, 0.18)
               }
             }
@@ -780,14 +780,14 @@ Panel {
         Text {
           anchors.horizontalCenter: parent.horizontalCenter
           anchors.bottom: parent.bottom
-          anchors.bottomMargin: Style.space(54)
+          anchors.bottomMargin: Commons.Style.space(54)
           text: root.hoveredChip ? root.hoveredChip.hint : ""
           // Plain text: a camera's description is the device's own string.
           textFormat: Text.PlainText
           visible: root.hoveredChip !== null
           color: Qt.rgba(1, 1, 1, 0.75)
           font.family: root.fontFamily
-          font.pixelSize: Style.font.caption
+          font.pixelSize: Commons.Style.font.caption
         }
       }
 
@@ -795,7 +795,7 @@ Panel {
       // black — no theme paints under the video, so white text is safe.
       Text {
         anchors.centerIn: parent
-        width: parent.width - Style.space(48)
+        width: parent.width - Commons.Style.space(48)
         visible: !root.hasDevices || root.cameraError !== "" || root.noPicture
         // The backend does not retry a failed open on its own, so the way
         // out of an error is a remount — tell the user which one they have.
@@ -806,7 +806,7 @@ Panel {
         textFormat: Text.PlainText
         color: Qt.rgba(1, 1, 1, 0.6)
         font.family: root.fontFamily
-        font.pixelSize: Style.font.body
+        font.pixelSize: Commons.Style.font.body
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
       }
@@ -842,7 +842,7 @@ Panel {
       interval: 1000
       onTriggered: {
         if (!root.pinned) return
-        var w = Util.clamp(Math.round(pinWindow.width), root.pinMinWidth, root.pinMaxWidth)
+        var w = Commons.Util.clamp(Math.round(pinWindow.width), root.pinMinWidth, root.pinMaxWidth)
         if (w !== root.pinWidth) root.persistSetting("pinWidth", w)
       }
     }
@@ -891,8 +891,8 @@ Panel {
           anchors.right: modelData.edges & Qt.RightEdge ? parent.right : undefined
           anchors.top: modelData.edges & Qt.TopEdge ? parent.top : undefined
           anchors.bottom: modelData.edges & Qt.BottomEdge ? parent.bottom : undefined
-          width: Style.space(24)
-          height: Style.space(24)
+          width: Commons.Style.space(24)
+          height: Commons.Style.space(24)
           HoverHandler { cursorShape: modelData.cursor }
           DragHandler {
             target: null
@@ -910,7 +910,7 @@ Panel {
       ChipButton {
         anchors.top: parent.top
         anchors.right: parent.right
-        anchors.margins: Style.space(8)
+        anchors.margins: Commons.Style.space(8)
         glyph: "󰖲"
         standalone: true
         opacity: pinHover.hovered ? 1 : 0
@@ -949,8 +949,8 @@ Panel {
         readonly property real at: (index % 2 + 1) / 3
         x: vertical ? Math.round(video.width * at) : 0
         y: vertical ? 0 : Math.round(video.height * at)
-        width: vertical ? Style.spacing.hairline : video.width
-        height: vertical ? video.height : Style.spacing.hairline
+        width: vertical ? Commons.Style.spacing.hairline : video.width
+        height: vertical ? video.height : Commons.Style.spacing.hairline
         color: Qt.rgba(1, 1, 1, 0.4)
       }
     }
@@ -976,11 +976,11 @@ Panel {
     visible: root.micCheck
     anchors.left: parent.left
     anchors.bottom: parent.bottom
-    anchors.leftMargin: Style.space(12)
-    anchors.bottomMargin: Style.space(10)
-    width: meterRow.width + Style.space(16)
-    height: Style.space(30)
-    radius: Style.cornerRadius
+    anchors.leftMargin: Commons.Style.space(12)
+    anchors.bottomMargin: Commons.Style.space(10)
+    width: meterRow.width + Commons.Style.space(16)
+    height: Commons.Style.space(30)
+    radius: Commons.Style.cornerRadius
     color: Qt.rgba(0, 0, 0, 0.5)
     opacity: root.micMuted ? 0.45 : 1
 
@@ -1011,19 +1011,19 @@ Panel {
     Row {
       id: meterRow
       anchors.centerIn: parent
-      spacing: Style.space(6)
+      spacing: Commons.Style.space(6)
 
       Text {
         anchors.verticalCenter: parent.verticalCenter
         text: root.micMuted ? "󰍭" : "󰍬"
         color: Qt.rgba(1, 1, 1, 0.75)
         font.family: root.fontFamily
-        font.pixelSize: Style.font.icon
+        font.pixelSize: Commons.Style.font.icon
       }
 
       Row {
         anchors.verticalCenter: parent.verticalCenter
-        spacing: Style.space(2)
+        spacing: Commons.Style.space(2)
 
         Repeater {
           model: root.meterCells
@@ -1032,22 +1032,22 @@ Panel {
             required property int index
             readonly property bool lit: index < root.meterLitCells
             readonly property color onColor: index === root.meterCells - 1
-              ? Color.urgent : Color.accent
+              ? Commons.Color.urgent : Commons.Color.accent
             // The speech target, shown while hovered, when the level is
             // being set.
             readonly property bool target: meterHover.hovered
               && index >= root.meterSpeechFirstCell && index <= root.meterSpeechLastCell
 
-            width: Style.space(8)
-            height: Style.space(7)
+            width: Commons.Style.space(8)
+            height: Commons.Style.space(7)
             // Light ticks on the dark plate, theme colors for the lit
             // cells — the scale stays readable over any scene. No color
             // Behavior on purpose: a meter should be instant, and an
             // animating cell inside the panel's layered glass would keep
             // the whole layer repainting.
             color: lit ? onColor
-              : index === root.meterHeldCell ? Util.alpha(onColor, 0.45)
-              : target ? Util.alpha(Color.accent, 0.32)
+              : index === root.meterHeldCell ? Commons.Util.alpha(onColor, 0.45)
+              : target ? Commons.Util.alpha(Commons.Color.accent, 0.32)
               : Qt.rgba(1, 1, 1, 0.12)
           }
         }
@@ -1064,7 +1064,7 @@ Panel {
         textFormat: Text.PlainText
         color: Qt.rgba(1, 1, 1, 0.75)
         font.family: root.fontFamily
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Commons.Style.font.caption
       }
     }
   }
@@ -1084,9 +1084,9 @@ Panel {
 
     signal activated()
 
-    width: Style.space(34)
+    width: Commons.Style.space(34)
     height: width
-    radius: Style.cornerRadius
+    radius: Commons.Style.cornerRadius
     color: chipArea.containsMouse ? Qt.rgba(1, 1, 1, 0.22)
       : chip.standalone ? Qt.rgba(0, 0, 0, 0.5) : "transparent"
     Behavior on color { ColorAnimation { duration: 120 } }
@@ -1094,9 +1094,9 @@ Panel {
     Text {
       anchors.centerIn: parent
       text: chip.glyph
-      color: chip.on ? Color.accent : "#ffffff"
+      color: chip.on ? Commons.Color.accent : "#ffffff"
       font.family: root.fontFamily
-      font.pixelSize: Style.font.icon
+      font.pixelSize: Commons.Style.font.icon
     }
 
     MouseArea {

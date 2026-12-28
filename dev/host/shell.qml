@@ -9,13 +9,13 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import qs.Commons
+import qs.Commons as Commons
 
 ShellRoot {
   PanelWindow {
     id: barWin
     anchors { top: true; left: true; right: true }
-    implicitHeight: Style.bar.sizeHorizontal
+    implicitHeight: Commons.Style.bar.sizeHorizontal
     exclusiveZone: 0
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -29,10 +29,10 @@ ShellRoot {
       id: fakeBar
       property string position: "top"
       property bool vertical: false
-      property string fontFamily: Style.font.family
-      property color urgent: Color.urgent
+      property string fontFamily: Commons.Style.font.family
+      property color urgent: Commons.Color.urgent
       property bool foregroundAnimationEnabled: true
-      property color barForeground: Color.foreground
+      property color barForeground: Commons.Color.foreground
       property real barSize: barWin.height
       property var activePopout: null
       property var clickTargets: []
@@ -59,7 +59,7 @@ ShellRoot {
     Loader {
       id: host
       x: Number(Quickshell.env("GR_X") || 900)
-      width: Style.bar.iconSlot
+      width: Commons.Style.bar.iconSlot
       height: barWin.height
       // Outside this config folder, as the shell loads plugins: inside it,
       // the qs.* imports resolve differently.
